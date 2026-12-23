@@ -1,6 +1,6 @@
 {
   "name": "@askrubberduck/redux-kit",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "A small toolkit for redux stores: reducers, effects, watchers, subscriptions, local stores and action versioning.",
   "keywords": [
     "redux",
@@ -105,7 +105,7 @@
     "@types/react": "^18",
     "chai": "^6.2.2",
     "dpdm": "^4.3.0",
-    "mocha": "^11.8.0",
+    "mocha": "^12.0.3",
     "prettier": "^3.9.6",
     "react": "^18.3.1",
     "react-redux": "^9.3.0",
@@ -113,5 +113,9 @@
     "tsx": "^4.23.11",
     "typescript": "^7.0.2",
     "zustand": "^5.0.14"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }

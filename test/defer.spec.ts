@@ -4,7 +4,8 @@ import { createScheduler } from '../src/internal/defer'
 // Node always has `setImmediate`, so without forcing the host the suite would only ever exercise
 // one of the three branches — and the MessageChannel one is the branch every browser takes.
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+// Node does not order a zero timer against a MessagePort message, so a zero wait can end first.
+const settle = () => new Promise(resolve => setTimeout(resolve, 20))
 
 // An open MessagePort holds the event loop open, so a suite that leaves one behind never exits.
 // Tracking every channel the scheduler builds lets each test close its own.
