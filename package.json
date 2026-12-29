@@ -70,6 +70,7 @@
     "clean": "rm -rf output",
     "prepare": "npm run build",
     "check:circular": "dpdm --no-warning --no-tree --exit-code circular:1 './src/**/*.ts'",
+    "check:format": "prettier --check src test",
     "pretest": "npm run check:types",
     "test": "mocha",
     "prepublishOnly": "npm run build",
