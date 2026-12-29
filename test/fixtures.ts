@@ -23,9 +23,7 @@ export type CartAction =
   | { type: 'CART_PRICING_ERROR'; error: string }
   | { type: 'CART_NOOP' }
 
-export type SessionAction =
-  | { type: 'SESSION_SIGN_IN'; userId: string }
-  | { type: 'SESSION_SIGN_OUT' }
+export type SessionAction = { type: 'SESSION_SIGN_IN'; userId: string } | { type: 'SESSION_SIGN_OUT' }
 
 export type RootAction = CartAction | SessionAction
 

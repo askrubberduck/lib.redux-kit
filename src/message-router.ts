@@ -18,11 +18,9 @@ export type MessageTransport<TMessage extends { type: string }> = {
  *
  * ARITY RULE: the handler receives state only when it declares three parameters.
  */
-export function createMessageRouter<
-  TMessage extends { type: string },
-  TAction extends Action,
-  TState = unknown,
->(transport: MessageTransport<TMessage>) {
+export function createMessageRouter<TMessage extends { type: string }, TAction extends Action, TState = unknown>(
+  transport: MessageTransport<TMessage>,
+) {
   const handlers = new Map<TMessage['type'], any>()
 
   const handle = <TType extends TMessage['type']>(

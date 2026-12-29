@@ -29,9 +29,13 @@ describe('component-hosted watchers', () => {
   it('fires when the selected value changes, with (next, previous, dispatch, state)', async () => {
     const domain = panelDomain()
     const calls: any[] = []
-    domain.watch('panel:n', s => ({ n: s.n }), async (next, previous, _dispatch, state) => {
-      calls.push({ next, previous, state })
-    })
+    domain.watch(
+      'panel:n',
+      s => ({ n: s.n }),
+      async (next, previous, _dispatch, state) => {
+        calls.push({ next, previous, state })
+      },
+    )
 
     const entries = entriesOf(domain)
     const seen = seedWatchers(entries, { n: 0, label: 'a' }, noopDispatch)
@@ -48,9 +52,13 @@ describe('component-hosted watchers', () => {
   it('does not fire on arrival — the mount value is the first baseline', async () => {
     const domain = panelDomain()
     let fired = 0
-    domain.watch('panel:n', s => ({ n: s.n }), async () => {
-      fired += 1
-    })
+    domain.watch(
+      'panel:n',
+      s => ({ n: s.n }),
+      async () => {
+        fired += 1
+      },
+    )
 
     const entries = entriesOf(domain)
     const seen = seedWatchers(entries, { n: 7, label: 'a' }, noopDispatch)
@@ -65,9 +73,13 @@ describe('component-hosted watchers', () => {
   it('does not fire when an unrelated part of the state changed', async () => {
     const domain = panelDomain()
     let fired = 0
-    domain.watch('panel:n', s => ({ n: s.n }), async () => {
-      fired += 1
-    })
+    domain.watch(
+      'panel:n',
+      s => ({ n: s.n }),
+      async () => {
+        fired += 1
+      },
+    )
 
     const entries = entriesOf(domain)
     const seen = seedWatchers(entries, { n: 0, label: 'a' }, noopDispatch)
@@ -81,9 +93,13 @@ describe('component-hosted watchers', () => {
   it('records the new value before handlers run, so a repeat transition is not re-fired', async () => {
     const domain = panelDomain()
     let fired = 0
-    domain.watch('panel:n', s => ({ n: s.n }), async () => {
-      fired += 1
-    })
+    domain.watch(
+      'panel:n',
+      s => ({ n: s.n }),
+      async () => {
+        fired += 1
+      },
+    )
 
     const entries = entriesOf(domain)
     const seen = seedWatchers(entries, { n: 0, label: 'a' }, noopDispatch)
@@ -100,9 +116,13 @@ describe('component-hosted watchers', () => {
     configure({ logger: { debug: () => undefined, info: () => undefined, error: (...a) => logged.push(a) } })
 
     const domain = panelDomain()
-    domain.watch('panel:n', s => ({ n: s.n }), async () => {
-      throw new Error('watcher blew up')
-    })
+    domain.watch(
+      'panel:n',
+      s => ({ n: s.n }),
+      async () => {
+        throw new Error('watcher blew up')
+      },
+    )
 
     const entries = entriesOf(domain)
     const seen = seedWatchers(entries, { n: 0, label: 'a' }, noopDispatch)

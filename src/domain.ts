@@ -32,12 +32,7 @@ import {
  *                component-hosted domain sees; a store-hosted domain passes the root state.
  *   TRootAction  everything reachable by dispatch. Defaults to TAction.
  */
-export type Domain<
-  TState,
-  TAction extends Action,
-  TRootState = TState,
-  TRootAction extends Action = TAction,
-> = {
+export type Domain<TState, TAction extends Action, TRootState = TState, TRootAction extends Action = TAction> = {
   readonly name: string
   readonly initial?: TState | (() => TState)
 
@@ -141,7 +136,10 @@ export function defineDomain<
 
   const reduceHandlers = new Map<string, ReduceHandler<TState, any>>()
   const onHandlers = new Map<string, any>()
-  const watchers = new Map<string, [Selector<TRootState, TRootAction, any>, WatchHandler<any, TRootState, TRootAction>]>()
+  const watchers = new Map<
+    string,
+    [Selector<TRootState, TRootAction, any>, WatchHandler<any, TRootState, TRootAction>]
+  >()
   let recomputeHandler: RecomputeHandler<TState> | undefined
   let errorHandler: ((action: any, dispatch: AsyncDispatch<TRootAction>, error: any) => Promise<any>) | undefined
 
@@ -185,8 +183,7 @@ export function defineDomain<
       errorHandler = handler
     })
 
-  const seed = (): TState =>
-    typeof initial === 'function' ? (initial as () => TState)() : (initial as TState)
+  const seed = (): TState => (typeof initial === 'function' ? (initial as () => TState)() : (initial as TState))
 
   /**
    * The reduce, written once and used by both hosts: look the handler up, allow a constant partial,
@@ -237,32 +234,35 @@ export function defineDomain<
     }
   }
 
-  const middleware: StoreMiddleware<any, TRootState> = ({ dispatch, getState }) => next => async (action: AsyncAction<any>) => {
-    const handled = onHandlers.has(action.type)
+  const middleware: StoreMiddleware<any, TRootState> =
+    ({ dispatch, getState }) =>
+    next =>
+    async (action: AsyncAction<any>) => {
+      const handled = onHandlers.has(action.type)
 
-    try {
-      // State is read before chaining onward, so a reaction observes the state as it was
-      // *before* this action reached the folds.
-      const state = handled ? getState() : (undefined as unknown as TRootState)
       try {
-        if (!handled) {
-          return
+        // State is read before chaining onward, so a reaction observes the state as it was
+        // *before* this action reached the folds.
+        const state = handled ? getState() : (undefined as unknown as TRootState)
+        try {
+          if (!handled) {
+            return
+          }
+          action[CLAIMED] = true
+        } finally {
+          next(action)
         }
-        action[CLAIMED] = true
-      } finally {
-        next(action)
-      }
 
-      await runHandler(action, state, dispatch)
-    } finally {
-      // Release an awaiting dispatch. Actions nobody reacts to still settle, so `await
-      // dispatch(...)` never hangs.
-      if (handled || !action[CLAIMED]) {
-        action[CLAIMED] = true
-        action[SETTLE]?.()
+        await runHandler(action, state, dispatch)
+      } finally {
+        // Release an awaiting dispatch. Actions nobody reacts to still settle, so `await
+        // dispatch(...)` never hangs.
+        if (handled || !action[CLAIMED]) {
+          action[CLAIMED] = true
+          action[SETTLE]?.()
+        }
       }
     }
-  }
 
   const runLocal = (current: TState, action: any, dispatch: AsyncDispatch<any>): TState => {
     const next = applyReduce(current, action)

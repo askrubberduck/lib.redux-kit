@@ -104,12 +104,16 @@ describe('createStore', () => {
       const cart = cartDomain()
       cart.reduce('CART_PRICING_RESPONSE', (_s, a) => ({ total: a.total }))
       const seen: any = {}
-      cart.watch('cart.total', s => ({ total: s.cart.total }), (next, previous, dispatch, state) => {
-        seen.next = next
-        seen.previous = previous
-        seen.dispatchIsFunction = typeof dispatch === 'function'
-        seen.stateTotal = state.cart.total
-      })
+      cart.watch(
+        'cart.total',
+        s => ({ total: s.cart.total }),
+        (next, previous, dispatch, state) => {
+          seen.next = next
+          seen.previous = previous
+          seen.dispatchIsFunction = typeof dispatch === 'function'
+          seen.stateTotal = state.cart.total
+        },
+      )
 
       const store = createStore<RootState, RootAction>({ domains: [cart, sessionDomain()] })
       store.dispatch({ type: 'CART_PRICING_RESPONSE', total: 9 })
@@ -125,9 +129,13 @@ describe('createStore', () => {
       const cart = cartDomain()
       const session = sessionDomain()
       let calls = 0
-      cart.watch('cart.total', s => ({ total: s.cart.total }), () => {
-        calls += 1
-      })
+      cart.watch(
+        'cart.total',
+        s => ({ total: s.cart.total }),
+        () => {
+          calls += 1
+        },
+      )
 
       const store = createStore<RootState, RootAction>({ domains: [cart, session] })
       store.dispatch({ type: 'SESSION_SIGN_IN', userId: 'u1' })
@@ -139,8 +147,16 @@ describe('createStore', () => {
     it('throws when two domains claim the same watch key', () => {
       const a = cartDomain()
       const b = sessionDomain()
-      a.watch('shared', s => ({ t: s.cart.total }), () => undefined)
-      b.watch('shared', s => ({ t: s.cart.total }), () => undefined)
+      a.watch(
+        'shared',
+        s => ({ t: s.cart.total }),
+        () => undefined,
+      )
+      b.watch(
+        'shared',
+        s => ({ t: s.cart.total }),
+        () => undefined,
+      )
 
       expect(() => createStore<RootState, RootAction>({ domains: [a, b] })).to.throw(/shared/)
     })
@@ -151,9 +167,13 @@ describe('createStore', () => {
       const upstream = makeStream<{ data: { price: number } }>()
       const { handle, subscriber } = createSubscriptions<CartSubscriptions, RootState, any>()
       const received: any[] = []
-      handle('CART_PRICE_UPDATES', () => upstream.stream as any, async payload => {
-        received.push(payload)
-      })
+      handle(
+        'CART_PRICE_UPDATES',
+        () => upstream.stream as any,
+        async payload => {
+          received.push(payload)
+        },
+      )
 
       const store = createStore<any, any>({ domains: [cartDomain()], adapters: { subscribers: [subscriber] } })
       store.dispatch({ type: 'SUBSCRIBE', key: 'CART_PRICE_UPDATES', variables: { sku: 'a' } } as any)

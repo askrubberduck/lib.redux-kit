@@ -32,9 +32,7 @@ export type ExtractAction<TAction extends Action, TType extends TAction['type']>
  * the idiomatic explicit no-op.
  */
 export type ReduceHandler<TState, TAction extends Action> =
-  | Partial<TState>
-  | void
-  | ((state: TState, action: TAction & VersionedAction) => Partial<TState> | void)
+  Partial<TState> | void | ((state: TState, action: TAction & VersionedAction) => Partial<TState> | void)
 
 /** Recomputes values from state after every reduce that changed something. */
 export type RecomputeHandler<TState> = (state: TState) => Partial<TState> | void
@@ -148,20 +146,19 @@ export type Subscriber<TSubscription extends Subscription, TState, TAction exten
 export type SubscriptionAction<TSubscription extends Subscription> = TSubscription extends {
   key: TSubscription['key']
 }
-  ?
-      | {
-          type: 'SUBSCRIBE'
-          key: TSubscription['key']
-          id?: TSubscription['id']
-          variables: TSubscription['variables']
-          force?: boolean
-        }
-      | { type: 'UNSUBSCRIBE'; key: TSubscription['key']; id?: TSubscription['id'] }
-      | { type: 'UNSUBSCRIBE_ALL' }
-      | {
-          type: 'SUBSCRIPTION_PAYLOAD'
-          key: TSubscription['key']
-          payload: TSubscription['payload']
-          id?: TSubscription['id']
-        }
+  ? | {
+        type: 'SUBSCRIBE'
+        key: TSubscription['key']
+        id?: TSubscription['id']
+        variables: TSubscription['variables']
+        force?: boolean
+      }
+    | { type: 'UNSUBSCRIBE'; key: TSubscription['key']; id?: TSubscription['id'] }
+    | { type: 'UNSUBSCRIBE_ALL' }
+    | {
+        type: 'SUBSCRIPTION_PAYLOAD'
+        key: TSubscription['key']
+        payload: TSubscription['payload']
+        id?: TSubscription['id']
+      }
   : never
