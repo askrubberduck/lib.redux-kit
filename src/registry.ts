@@ -14,9 +14,7 @@ let registeredStore: StateSource<any, any> | null = null
 export const storeDispatch = <TAction extends Action>(action: TAction): void => {
   if (!registeredStore) {
     if (getConfig().warnOnUnregisteredDispatch) {
-      getConfig().logger.error(
-        `storeDispatch('${action?.type}') before registerStore — the action was dropped.`,
-      )
+      getConfig().logger.error(`storeDispatch('${action?.type}') before registerStore — the action was dropped.`)
     }
     return
   }

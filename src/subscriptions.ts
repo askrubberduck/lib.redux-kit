@@ -1,12 +1,4 @@
-import {
-  Action,
-  Dispatch,
-  ObservableLike,
-  ResultLike,
-  Subscriber,
-  Subscription,
-  SubscriptionAction,
-} from './types'
+import { Action, Dispatch, ObservableLike, ResultLike, Subscriber, Subscription, SubscriptionAction } from './types'
 
 type ExtractSubscription<TSubscription extends Subscription, TKey extends TSubscription['key']> = Extract<
   TSubscription,

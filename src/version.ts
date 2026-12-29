@@ -24,6 +24,5 @@ export const resetActionVersion = (): void => {
  * Must be installed **first** in the middleware chain, so that every downstream middleware —
  * effects in particular — sees a numbered action and can propagate causality from it.
  */
-export const versionMiddleware: StoreMiddleware<VersionedAction, unknown> =
-  () => next => (action: VersionedAction) =>
-    next({ ...action, __version: action.__version || releaseActionVersion() })
+export const versionMiddleware: StoreMiddleware<VersionedAction, unknown> = () => next => (action: VersionedAction) =>
+  next({ ...action, __version: action.__version || releaseActionVersion() })

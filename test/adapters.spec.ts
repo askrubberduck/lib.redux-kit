@@ -34,9 +34,13 @@ describe('subscriptions', () => {
   it('opens a stream on SUBSCRIBE and fans payloads out to the handler', async () => {
     const { upstream, handle, subscriber } = setup()
     const received: any[] = []
-    handle('CART_PRICE_UPDATES', () => upstream.stream as any, async p => {
-      received.push(p)
-    })
+    handle(
+      'CART_PRICE_UPDATES',
+      () => upstream.stream as any,
+      async p => {
+        received.push(p)
+      },
+    )
 
     const store = storeWith(subscriber)
     store.dispatch({ type: 'SUBSCRIBE', key: 'CART_PRICE_UPDATES', variables: { sku: 'a' } })
@@ -49,7 +53,11 @@ describe('subscriptions', () => {
 
   it('ignores a duplicate SUBSCRIBE unless it carries force', () => {
     const { upstream, handle, subscriber } = setup()
-    handle('CART_PRICE_UPDATES', () => upstream.stream as any, async () => undefined)
+    handle(
+      'CART_PRICE_UPDATES',
+      () => upstream.stream as any,
+      async () => undefined,
+    )
     const store = storeWith(subscriber)
     const action = { type: 'SUBSCRIBE', key: 'CART_PRICE_UPDATES', variables: { sku: 'a' } }
 
@@ -64,7 +72,11 @@ describe('subscriptions', () => {
 
   it('re-subscribes on a transport error and on errors in a payload', () => {
     const { upstream, handle, subscriber } = setup()
-    handle('CART_PRICE_UPDATES', () => upstream.stream as any, async () => undefined)
+    handle(
+      'CART_PRICE_UPDATES',
+      () => upstream.stream as any,
+      async () => undefined,
+    )
     const store = storeWith(subscriber)
     store.dispatch({ type: 'SUBSCRIBE', key: 'CART_PRICE_UPDATES', variables: { sku: 'a' } })
 
@@ -77,7 +89,11 @@ describe('subscriptions', () => {
 
   it('keeps concurrent subscriptions on one key apart by id, and UNSUBSCRIBE_ALL closes them', () => {
     const { upstream, handle, subscriber } = setup()
-    handle('CART_PRICE_UPDATES', () => upstream.stream as any, async () => undefined)
+    handle(
+      'CART_PRICE_UPDATES',
+      () => upstream.stream as any,
+      async () => undefined,
+    )
     const store = storeWith(subscriber)
 
     store.dispatch({ type: 'SUBSCRIBE', key: 'CART_PRICE_UPDATES', id: 'a', variables: { sku: 'a' } })
@@ -90,7 +106,11 @@ describe('subscriptions', () => {
 
   it('drops the channel when the stream completes', () => {
     const { upstream, handle, subscriber } = setup()
-    handle('CART_PRICE_UPDATES', () => upstream.stream as any, async () => undefined)
+    handle(
+      'CART_PRICE_UPDATES',
+      () => upstream.stream as any,
+      async () => undefined,
+    )
     const store = storeWith(subscriber)
 
     store.dispatch({ type: 'SUBSCRIBE', key: 'CART_PRICE_UPDATES', variables: { sku: 'a' } })
@@ -128,11 +148,19 @@ describe('subscriptions', () => {
 
   it('throws when a key is registered twice', () => {
     const { upstream, handle } = setup()
-    handle('CART_PRICE_UPDATES', () => upstream.stream as any, async () => undefined)
-
-    expect(() => handle('CART_PRICE_UPDATES', () => upstream.stream as any, async () => undefined)).to.throw(
-      /already exists/,
+    handle(
+      'CART_PRICE_UPDATES',
+      () => upstream.stream as any,
+      async () => undefined,
     )
+
+    expect(() =>
+      handle(
+        'CART_PRICE_UPDATES',
+        () => upstream.stream as any,
+        async () => undefined,
+      ),
+    ).to.throw(/already exists/)
   })
 
   it('is inert for a key no subscriber declared', () => {
@@ -144,7 +172,11 @@ describe('subscriptions', () => {
 
   it('can be composed by hand for a store assembled without the kit host', () => {
     const { upstream, handle, subscriber } = setup()
-    handle('CART_PRICE_UPDATES', () => upstream.stream as any, async () => undefined)
+    handle(
+      'CART_PRICE_UPDATES',
+      () => upstream.stream as any,
+      async () => undefined,
+    )
 
     expect(typeof createSubscriptionMiddleware(subscriber)).to.equal('function')
   })
@@ -169,7 +201,10 @@ describe('createMessageRouter', () => {
     router.handle('STOCK_TICK', ((_p: any, _d: any, state: any) => {
       withState = state
     }) as any)
-    router.listen(a => dispatched.push(a), () => ({ cart: initialCartState }))
+    router.listen(
+      a => dispatched.push(a),
+      () => ({ cart: initialCartState }),
+    )
 
     t.emit('PRICE_TICK', { price: 15 })
     t.emit('STOCK_TICK', {})
@@ -223,8 +258,12 @@ describe('createDispatchRegistry', () => {
   it('reports false once the instance is gone, and keeps instances apart', () => {
     const registry = createDispatchRegistry<any>()
     const hits: string[] = []
-    registry.register('one', async () => { hits.push('one') })
-    registry.register('two', async () => { hits.push('two') })
+    registry.register('one', async () => {
+      hits.push('one')
+    })
+    registry.register('two', async () => {
+      hits.push('two')
+    })
 
     registry.handle('two', { type: 'DONE' })
     registry.unregister('two')

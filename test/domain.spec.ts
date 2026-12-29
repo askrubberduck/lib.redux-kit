@@ -23,9 +23,8 @@ const sessionDomain = () => {
   return domain
 }
 
-
 /** A domain's reducer, asserting it has one — a stateless domain deliberately does not. */
-const reducerOf = <S,>(domain: { $: { reducer?: (state: S | undefined, action: any) => S } }) => {
+const reducerOf = <S>(domain: { $: { reducer?: (state: S | undefined, action: any) => S } }) => {
   if (!domain.$.reducer) {
     throw new Error('domain has no reducer')
   }
@@ -163,7 +162,10 @@ describe('defineDomain', () => {
       })
 
       const store = createTestStore<RootState, RootAction>({
-        domains: [defineDomain<CartState, CartAction, RootState, RootAction>({ name: 'cart', initial: initialCartState }), session],
+        domains: [
+          defineDomain<CartState, CartAction, RootState, RootAction>({ name: 'cart', initial: initialCartState }),
+          session,
+        ],
       })
       store.dispatch({ type: 'SESSION_SIGN_IN', userId: 'u1' })
       await flush()
@@ -196,13 +198,16 @@ describe('defineDomain', () => {
 
     it('settles an awaited dispatch nobody reacts to, rather than hanging', async () => {
       const store = createTestStore<RootState, RootAction>({
-        domains: [defineDomain<CartState, CartAction, RootState, RootAction>({ name: 'cart', initial: initialCartState }), sessionDomain()],
+        domains: [
+          defineDomain<CartState, CartAction, RootState, RootAction>({ name: 'cart', initial: initialCartState }),
+          sessionDomain(),
+        ],
       })
 
       await store.dispatchAsync({ type: 'CART_NOOP' })
     })
 
-    it('lets one domain react to another domain\'s action', async () => {
+    it("lets one domain react to another domain's action", async () => {
       const cart = defineDomain<CartState, CartAction | SessionAction, RootState, RootAction>({
         name: 'cart',
         initial: initialCartState,
@@ -225,9 +230,16 @@ describe('defineDomain', () => {
     it('catches a throwing reaction, in preference to the configured handler', async () => {
       let caught: any
       let fellBack = false
-      configure({ onUnhandledError: () => { fellBack = true } })
+      configure({
+        onUnhandledError: () => {
+          fellBack = true
+        },
+      })
 
-      const cart = defineDomain<CartState, CartAction, RootState, RootAction>({ name: 'cart', initial: initialCartState })
+      const cart = defineDomain<CartState, CartAction, RootState, RootAction>({
+        name: 'cart',
+        initial: initialCartState,
+      })
       cart.on('CART_PRICING_REQUEST', async () => {
         throw new Error('pricing down')
       })
@@ -245,9 +257,16 @@ describe('defineDomain', () => {
 
     it('falls back to the configured handler when the domain registered none', async () => {
       let caught: any
-      configure({ onUnhandledError: error => { caught = error } })
+      configure({
+        onUnhandledError: error => {
+          caught = error
+        },
+      })
 
-      const cart = defineDomain<CartState, CartAction, RootState, RootAction>({ name: 'cart', initial: initialCartState })
+      const cart = defineDomain<CartState, CartAction, RootState, RootAction>({
+        name: 'cart',
+        initial: initialCartState,
+      })
       cart.on('CART_PRICING_REQUEST', async () => {
         throw new Error('pricing down')
       })
@@ -262,7 +281,11 @@ describe('defineDomain', () => {
     // This capability existed only in the store host before the domain was unified.
     it('is available to a component-hosted domain', async () => {
       let caught: any
-      configure({ onUnhandledError: error => { caught = error } })
+      configure({
+        onUnhandledError: error => {
+          caught = error
+        },
+      })
 
       const panel = defineDomain<CartState, CartAction>({ name: 'panel', initial: initialCartState })
       panel.on('CART_PRICING_REQUEST', async () => {
@@ -285,7 +308,11 @@ describe('defineDomain', () => {
     }
 
     it('folds and recomputes identically when hosted by a component', () => {
-      const next = makePanel().$.runLocal(initialCartState, { type: 'CART_ADD_ITEM', sku: 'a', quantity: 1 }, async () => undefined)
+      const next = makePanel().$.runLocal(
+        initialCartState,
+        { type: 'CART_ADD_ITEM', sku: 'a', quantity: 1 },
+        async () => undefined,
+      )
 
       expect(next.itemCount).to.equal(1)
     })
@@ -298,7 +325,10 @@ describe('defineDomain', () => {
     })
 
     it('resolves a factory seed once per call, so hosts do not share state', () => {
-      const panel = defineDomain<CartState, CartAction>({ name: 'cart', initial: () => ({ ...initialCartState, items: [] }) })
+      const panel = defineDomain<CartState, CartAction>({
+        name: 'cart',
+        initial: () => ({ ...initialCartState, items: [] }),
+      })
 
       expect(panel.$.seed()).to.not.equal(panel.$.seed())
       expect(panel.$.seed()).to.deep.equal(initialCartState)
